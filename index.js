@@ -1,0 +1,122 @@
+/* Public catalogue. Telegram is a UI bridge, never proof of identity. */
+(() => {
+  'use strict';
+  const root=document.documentElement,app=document.getElementById('app');
+  let bridge=null,catalogScroll=0,previousRoute='',installedBridge=null;
+  const data=window.catalogData;
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+  function link(text,href,cls='button'){const a=el('a',cls,text);a.href=href;return a;}
+  function back(){location.hash='';}
+  function contrast(a,b){
+    const luminance=hex=>{
+      let h=hex.trim().slice(1);if(h.length===3)h=h.split('').map(c=>c+c).join('');
+      const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      return c.reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    };
+    const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  }
+  function readablePalette(){
+    const get=name=>getComputedStyle(root).getPropertyValue(name).trim();
+    const choose=(preferred,backgrounds)=>{
+      const candidates=[preferred,'#000000','#ffffff'];
+      const score=color=>Math.min(...backgrounds.map(bg=>contrast(color,bg)));
+      return candidates.find(c=>score(c)>=4.5)||candidates.sort((a,b)=>score(b)-score(a))[0];
+    };
+    let backgrounds=[get('--bg'),get('--surface')];
+    // If a custom theme mixes very different surfaces, keep the main background
+    // and use it for cards too, so one readable text colour is possible.
+    if(Math.max(...['#000000','#ffffff'].map(c=>Math.min(...backgrounds.map(bg=>contrast(c,bg)))))<4.5){
+      root.style.setProperty('--surface',backgrounds[0]);backgrounds=[backgrounds[0]];
+    }
+    root.style.setProperty('--soft',get('--surface'));
+    root.style.setProperty('--text',choose(get('--text'),backgrounds));
+    root.style.setProperty('--muted',choose(get('--muted'),backgrounds));
+    root.style.setProperty('--on-accent',choose(get('--on-accent'),[get('--accent')]));
+    root.style.setProperty('--link',choose(get('--accent'),backgrounds));
+  }
+  function syncTheme(){
+    if(!bridge)return;
+    root.dataset.theme=bridge.colorScheme==='dark'?'dark':'light';
+    const names={bg_color:'--bg',secondary_bg_color:'--surface',text_color:'--text',hint_color:'--muted',button_color:'--accent',button_text_color:'--on-accent'};
+    for(const [key,name] of Object.entries(names)){
+      const value=bridge.themeParams?.[key];root.style.removeProperty(name);
+      if(typeof value==='string'&&/^#[\da-f]{6}$/i.test(value))root.style.setProperty(name,value);
+    }
+    readablePalette();
+    syncSafeArea();
+  }
+  function syncSafeArea(){
+    const px=v=>Number.isFinite(v)?Math.min(200,Math.max(0,v)):0;
+    for(const edge of ['top','bottom','left','right'])root.style.setProperty('--safe-'+edge,(px(bridge?.safeAreaInset?.[edge])+px(bridge?.contentSafeAreaInset?.[edge]))+'px');
+  }
+  function syncBack(){if(bridge?.BackButton){if(location.hash)bridge.BackButton.show();else bridge.BackButton.hide();}}
+  function setupTelegram(){
+    const candidate=window.Telegram?.WebApp;
+    // Presence is used only to select UI integration; no authorization is granted.
+    if(!candidate?.initData||candidate===installedBridge)return;
+    installedBridge=bridge=candidate;
+    try{
+      syncTheme();bridge.ready?.();bridge.expand?.();
+      bridge.onEvent?.('themeChanged',syncTheme);
+      bridge.onEvent?.('safeAreaChanged',syncSafeArea);
+      bridge.onEvent?.('contentSafeAreaChanged',syncSafeArea);
+      bridge.BackButton?.onClick(back);syncBack();
+    }catch{bridge=null;root.removeAttribute('data-theme');for(const n of ['--bg','--surface','--text','--muted','--accent','--on-accent','--soft','--link'])root.style.removeProperty(n);}
+  }
+  function message(service){return service?.online?'Здравствуйте, Татьяна! Хочу договориться об онлайн-консультации':service?'Здравствуйте, Татьяна! Хочу записаться на услугу «'+service.name+'». Подскажите, пожалуйста, свободное время':'Здравствуйте, Татьяна! Хочу уточнить услугу и договориться о приёме';}
+  function contacts(service){
+    const c=data.contact,box=el('div','actions'),text=encodeURIComponent(message(service));
+    for(const [channel,title,url,style] of [
+      ['whatsapp','Написать в WhatsApp','https://wa.me/'+c.digits+'?text='+text,'button primary'],
+      ['telegram','Написать в Telegram','https://t.me/'+c.telegram+'?text='+text,'button'],
+      ['phone','Позвонить','tel:+'+c.digits,'button']]){
+      const a=link(title,url,style);a.dataset.channel=channel;
+      if(channel!=='phone'){
+        a.target='_blank';a.rel='noopener noreferrer';
+        a.addEventListener('click',event=>{
+          if(!bridge)return;
+          try{const method=channel==='telegram'?'openTelegramLink':'openLink';if(typeof bridge[method]==='function'){bridge[method](url);event.preventDefault();}}catch{/* Native link remains as fallback. */}
+        });
+      }
+      box.append(a);
+    }
+    return box;
+  }
+  function heading(kicker,title,lead){const hero=el('section','hero');const eyebrow=el('p','eyebrow');eyebrow.append(el('span','dot'),document.createTextNode(kicker));hero.append(eyebrow,el('h1','',title));if(lead)hero.append(el('p','lead',lead));return hero;}
+  function reserveContact(){const box=el('div','contact-line','Можно связаться напрямую:');box.append(link(data.contact.phone,'tel:+'+data.contact.digits,'text-link'),link('@'+data.contact.telegram,'https://t.me/'+data.contact.telegram,'text-link'));return box;}
+  function catalogue(){
+    const fragment=document.createDocumentFragment();fragment.append(heading('ПиП · Балашиха','Педикюр и подология','Разберёмся, что беспокоит ваши стопы, и подберём подходящую помощь.'));
+    const label=el('div','section-label');label.append(el('span','','Услуги кабинета'),el('span','count',String(data.services.length)));fragment.append(label);
+    const grid=el('div','grid');
+    for(const service of data.services){const card=el('button','service-card');card.type='button';card.dataset.service=service.id;card.setAttribute('aria-label',service.name+' — подробнее');const bottom=el('span','card-bottom');bottom.append(el('span','card-price'+(service.price?'':' unknown'),service.price||'Стоимость уточните у Татьяны'),el('span','card-link','Подробнее ↗'));card.append(el('span','card-label',service.label),el('span','card-title',service.name),el('span','card-description',service.short),bottom);card.addEventListener('click',()=>{catalogScroll=scrollY;location.hash='service/'+service.id;});grid.append(card);}
+    if(!data.services.length)grid.append(el('p','','Услуги пока не добавлены. Уточните информацию у Татьяны.'));
+    fragment.append(grid);
+    const help=el('section','help');help.append(el('h2','','Не знаете, что выбрать?'),el('p','','Напишите Татьяне — она подскажет. Время приёма согласуем лично, в переписке или по телефону.'),contacts(),el('p','notice','WhatsApp откроется отдельно. В Telegram вы перейдёте в личный чат Татьяны. Сообщение отправляете вы сами.'),link('Контакты и как записаться →','#contacts','text-link contacts-link'));fragment.append(help);return fragment;
+  }
+  function serviceView(service){
+    const fragment=document.createDocumentFragment();fragment.append(link('← Назад к услугам','#','back'));
+    if(!service){fragment.append(heading('Каталог','Услуга не найдена','Эта услуга недоступна в каталоге.'),link('К услугам','#'),contacts());return fragment;}
+    const grid=el('div','detail-grid'),content=el('section','detail-content');content.append(el('p','eyebrow',service.label),el('h1','',service.name),el('p','lead',service.description));
+    if(service.includes.length){content.append(el('h2','','Что входит'));const list=el('ul');for(const item of service.includes)list.append(el('li','',item));content.append(list);}
+    content.append(el('h2','','Как договориться о приёме'),el('p','muted',service.online?'Консультация проходит в WhatsApp. Время и подробности согласуем в переписке.':'Напишите, в какие дни вам удобно прийти. Татьяна посмотрит свою запись и предложит время.'));
+    const panel=el('aside','panel');panel.append(el('span','price-label','Стоимость'),el('p','price',service.price||'Стоимость уточните у Татьяны'),el('p','muted',service.note),contacts(service),el('p','notice','Сообщение отправляете вы сами. Открытие чата не означает подтверждённую запись.'),reserveContact());grid.append(content,panel);fragment.append(grid);return fragment;
+  }
+  function contactView(){const fragment=document.createDocumentFragment();fragment.append(link('← К услугам','#','back'));const box=el('section','contacts-layout');box.append(heading('Будем на связи','Контакты и запись','Напишите, какая услуга вам нужна и в какие дни удобно прийти. Татьяна предложит время. Также можно позвонить.'));const panel=el('div','panel');panel.append(el('h2','','Подологический кабинет «ПиП»'),el('p','muted',data.contact.name+' — ваш подолог в Балашихе'));for(const [title,value] of [['Кабинет',data.contact.address],['WhatsApp и телефон',data.contact.phone],['Личный Telegram','@'+data.contact.telegram]]){const b=el('div','contact-block');b.append(el('strong','',title),el('p','',value));panel.append(b);}panel.append(contacts(),el('p','notice','Время согласуется лично. Каталог не бронирует приём автоматически.'));box.append(panel);fragment.append(box);return fragment;}
+  function render(){
+    if(!data?.contact||!Array.isArray(data.services)){
+      const retry=el('button','button','Повторить');retry.type='button';retry.addEventListener('click',()=>location.reload());
+      const actions=el('div','actions');actions.append(retry,link('Написать в WhatsApp','https://wa.me/79263133370'),link('Написать в Telegram','https://t.me/bugrimova_tan'),link('+7 926 313-33-70','tel:+79263133370'));
+      app.replaceChildren(heading('Подологический кабинет «ПиП»','Не удалось загрузить услуги','Попробуйте ещё раз или свяжитесь с Татьяной.'),actions);return;
+    }
+    const route=location.hash.slice(1);
+    if(!previousRoute&&route)catalogScroll=scrollY;
+    app.replaceChildren(route==='contacts'?contactView():route.startsWith('service/')?serviceView(data.services.find(s=>s.id===route.slice(8))):route?serviceView(null):catalogue());
+    syncBack();const was=previousRoute;previousRoute=route;
+    requestAnimationFrame(()=>{scrollTo(0,route?0:catalogScroll);if(was!==route)app.querySelector('h1')?.setAttribute('tabindex','-1');if(was!==route)app.querySelector('h1')?.focus({preventScroll:true});});
+  }
+  // Keep catalogue position also when opening contacts from header/footer.
+  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.getAttribute('href')==='#contacts'&&!location.hash)catalogScroll=scrollY;});
+  window.addEventListener('hashchange',render);
+  document.getElementById('telegram-sdk')?.addEventListener('load',setupTelegram);
+  setupTelegram();render();
+})();
