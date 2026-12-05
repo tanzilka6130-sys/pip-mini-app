@@ -134,6 +134,7 @@
   }
   function aboutView(){
     const fragment=document.createDocumentFragment();
+    fragment.append(link('← Назад к каталогу','#','back'));
     fragment.append(heading('Подологический кабинет «ПиП»','Татьяна Бугримова','Ваш подолог в Балашихе'));
     const layout=el('div','about-layout');layout.append(photograph(data.media.portrait,'about-photo',true));
     const box=el('section','panel');
@@ -142,6 +143,7 @@
   }
   function portfolioView(){
     const fragment=document.createDocumentFragment();
+    fragment.append(link('← Назад к каталогу','#','back'));
     fragment.append(heading('ПиП · Примеры работ','Портфолио'));
     fragment.append(el('p','lead','Покрытия, уход и рабочие моменты из кабинета «ПиП».'),photoGrid(data.media.portfolio));
     const details=el('details','clinical-gallery panel');const summary=el('summary','','Крупные планы обработки ногтей');
