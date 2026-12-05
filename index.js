@@ -49,7 +49,14 @@
     const px=v=>Number.isFinite(v)?Math.min(200,Math.max(0,v)):0;
     for(const edge of ['top','bottom','left','right'])root.style.setProperty('--safe-'+edge,(px(bridge?.safeAreaInset?.[edge])+px(bridge?.contentSafeAreaInset?.[edge]))+'px');
   }
-  function syncBack(){if(bridge?.BackButton){if(location.hash)bridge.BackButton.show();else bridge.BackButton.hide();}}
+  function currentRoute(){
+    const fragment=location.hash.slice(1);
+    // Telegram launch parameters share the URL fragment with our routes.
+    // Keep the fragment intact: the asynchronous SDK still needs to read it.
+    if(/^tgWebApp[A-Za-z0-9_]*=/.test(fragment))return '';
+    return fragment;
+  }
+  function syncBack(){if(bridge?.BackButton){if(currentRoute())bridge.BackButton.show();else bridge.BackButton.hide();}}
   function setupTelegram(){
     const candidate=window.Telegram?.WebApp;
     // Presence is used only to select UI integration; no authorization is granted.
@@ -206,14 +213,14 @@
       const actions=el('div','actions');actions.append(retry,link('Написать в WhatsApp','https://wa.me/79263133370'),link('Написать в Telegram','https://t.me/bugrimova_tan'),link('+7 926 313-33-70','tel:+79263133370'));
       app.replaceChildren(heading('Подологический кабинет «ПиП»','Не удалось загрузить услуги','Попробуйте ещё раз или свяжитесь с Татьяной.'),actions);return;
     }
-    const route=location.hash.slice(1);
+    const route=currentRoute();
     if(!previousRoute&&route)catalogScroll=scrollY;
     app.replaceChildren(route==='training'?trainingView():route.startsWith('course/')?courseView(data.training.courses.find(c=>c.id===route.slice(7))):route==='about'?aboutView():route==='portfolio'?portfolioView():route==='contacts'?contactView():route.startsWith('service/')?serviceView(data.services.find(s=>s.id===route.slice(8))):route?serviceView(null):catalogue());
     syncTabs(route);syncBack();const was=previousRoute;previousRoute=route;
     requestAnimationFrame(()=>{scrollTo(0,route?0:catalogScroll);if(was!==route)app.querySelector('h1')?.setAttribute('tabindex','-1');if(was!==route)app.querySelector('h1')?.focus({preventScroll:true});});
   }
   // Keep catalogue position also when opening contacts from header/footer.
-  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.getAttribute('href')?.startsWith('#')&&!location.hash)catalogScroll=scrollY;});
+  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.getAttribute('href')?.startsWith('#')&&!currentRoute())catalogScroll=scrollY;});
   window.addEventListener('hashchange',render);
   document.getElementById('telegram-sdk')?.addEventListener('load',setupTelegram);
   setupTelegram();render();
