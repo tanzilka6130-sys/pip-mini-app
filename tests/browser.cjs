@@ -21,8 +21,8 @@ const path = require('node:path');
     await page.locator('[data-service="veneers"]').click();
     await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Установка виниров SMART');
     const veneerText=await page.locator('main').innerText();
-    for(const text of ['700 ₽ на все ногти ног','пантенол','дополнительно к педикюру'])assert(veneerText.includes(text));
-    assert(!veneerText.includes('полностью безопас'));
+    for(const text of ['700 ₽','пантенол','дополнительно к педикюру'])assert(veneerText.includes(text));
+    assert(!veneerText.includes('полностью безопас'));assert(!veneerText.includes('на все ногти ног'));
     assert(new URL(await page.locator('[data-channel="telegram"]').getAttribute('href')).searchParams.get('text').includes('Установка виниров SMART'));
     await page.goto('http://127.0.0.1:8767/');
 
