@@ -26,7 +26,7 @@ const path = require('node:path');
     assert(new URL(await page.locator('[data-channel="telegram"]').getAttribute('href')).searchParams.get('text').includes('Установка виниров SMART на ногти'));
     await page.goto('http://127.0.0.1:8767/');
 
-    for(const [href,title] of [['#about','Татьяна Бугримова'],['#portfolio','Фотографии работ скоро появятся'],['#','Педикюр и подология']]){
+    for(const [href,title] of [['#about','Татьяна Бугримова'],['#portfolio','Портфолио'],['#','Педикюр и подология']]){
       await page.locator('.tabbar a[href="'+href+'"]').click();
       await page.waitForFunction(expected=>location.hash===expected,href==='#'?'':href);
       await page.waitForFunction(text=>document.querySelector('main').innerText.includes(text),title);
@@ -37,6 +37,21 @@ const path = require('node:path');
     assert.equal(await page.locator('.tabbar [aria-current="page"]').getAttribute('href'),'#');
     await page.goBack();
 
+    await page.goto('http://127.0.0.1:8767/#about');
+    await page.locator('.about-photo').waitFor();
+    await page.waitForFunction(()=>document.querySelector('.about-photo')?.naturalWidth>0);
+    await page.goto('http://127.0.0.1:8767/#portfolio');
+    assert.equal(await page.locator('.portfolio-grid figure').count(),10,'Selected local portfolio photographs');
+    assert.equal(await page.locator('.clinical-gallery').getAttribute('open'),null,'Close-up gallery starts collapsed');
+    await page.locator('.clinical-gallery summary').click();
+    for(const image of await page.locator('.portfolio-grid img').all()){
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate(e=>e.decode());
+      assert(await image.getAttribute('alt'));
+    }
+    await page.goto('http://127.0.0.1:8767/#training');
+    await page.getByRole('link',{name:'← Назад к каталогу',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelectorAll('[data-service]').length===10);
     await page.goto('http://127.0.0.1:8767/#training');
     assert.equal(await page.locator('[data-course]').count(),5,'Five confirmed courses');
     assert.equal(await page.locator('.tabbar [aria-current="page"]').getAttribute('href'),'#training');

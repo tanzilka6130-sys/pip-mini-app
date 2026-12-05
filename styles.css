@@ -22,3 +22,15 @@ main{outline:none}.hero{padding:48px 0 32px;max-width:800px}.eyebrow{text-transf
 .course-card{min-height:220px}.course-prices{margin:0 0 24px}.course-prices div{padding:12px 0;border-bottom:1px solid var(--line)}.course-prices dt{color:var(--muted)}.course-prices dd{margin:4px 0 0;font-weight:650;font-size:20px}.training-conditions{margin-top:24px}.social-links{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.social-links .text-link{display:flex;overflow-wrap:anywhere}.social-links h3{font-size:16px;margin:0 0 8px}
 
 .training-entry{margin:0 0 28px;padding:22px}.training-entry p{margin-bottom:12px}.training-entry h2{font-size:26px}
+
+.about-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:start}
+.about-photo{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line)}
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.photo-card{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);min-width:0}
+.photo-card img{display:block;width:100%;height:auto}
+.photo-card figcaption{padding:14px 16px;color:var(--text);font-size:15px}
+.clinical-gallery{margin-top:28px}.clinical-gallery summary{cursor:pointer;min-height:48px;min-width:44px;padding:10px 0;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.clinical-gallery summary:focus-visible{outline:3px solid var(--link,var(--accent));outline-offset:4px}
+.clinical-gallery[open] summary{margin-bottom:14px}
+@media(max-width:800px){.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-layout{grid-template-columns:1fr}.about-photo{max-width:480px}}
+@media(max-width:520px){.portfolio-grid{grid-template-columns:1fr;gap:16px}}

@@ -1,0 +1,145 @@
+[
+  {
+    "source": "IMG_7081.PNG",
+    "file": "tatiana.webp",
+    "crop": [
+      110,
+      360,
+      900,
+      1450
+    ],
+    "width": 790,
+    "height": 1090,
+    "bytes": 37522
+  },
+  {
+    "source": "IMG_7069.PNG",
+    "file": "red-finish.webp",
+    "crop": [
+      0,
+      200,
+      960,
+      1740
+    ],
+    "width": 900,
+    "height": 1444,
+    "bytes": 37210
+  },
+  {
+    "source": "IMG_7080.PNG",
+    "file": "decorative-finish.webp",
+    "crop": [
+      0,
+      180,
+      960,
+      1550
+    ],
+    "width": 900,
+    "height": 1284,
+    "bytes": 60192
+  },
+  {
+    "source": "IMG_7073.PNG",
+    "file": "foot-care.webp",
+    "crop": [
+      0,
+      450,
+      900,
+      1660
+    ],
+    "width": 900,
+    "height": 1210,
+    "bytes": 36728
+  },
+  {
+    "source": "IMG_7075.PNG",
+    "file": "nail-care.webp",
+    "crop": [
+      0,
+      300,
+      960,
+      1900
+    ],
+    "width": 900,
+    "height": 1500,
+    "bytes": 41258
+  },
+  {
+    "source": "IMG_7077.PNG",
+    "file": "foot-examination.webp",
+    "crop": [
+      0,
+      200,
+      960,
+      1640
+    ],
+    "width": 900,
+    "height": 1350,
+    "bytes": 38952
+  },
+  {
+    "source": "IMG_7083.PNG",
+    "file": "at-work.webp",
+    "crop": [
+      0,
+      300,
+      960,
+      1690
+    ],
+    "width": 900,
+    "height": 1303,
+    "bytes": 53554
+  },
+  {
+    "source": "IMG_7067.PNG",
+    "file": "nail-process.webp",
+    "crop": [
+      0,
+      170,
+      960,
+      1750
+    ],
+    "width": 900,
+    "height": 1481,
+    "bytes": 46640
+  },
+  {
+    "source": "IMG_7068.PNG",
+    "file": "correction.webp",
+    "crop": [
+      0,
+      150,
+      960,
+      1740
+    ],
+    "width": 900,
+    "height": 1491,
+    "bytes": 35070
+  },
+  {
+    "source": "IMG_7079.PNG",
+    "file": "nail-detail.webp",
+    "crop": [
+      0,
+      300,
+      960,
+      1850
+    ],
+    "width": 900,
+    "height": 1453,
+    "bytes": 30904
+  },
+  {
+    "source": "IMG_7082.PNG",
+    "file": "nail-closeup.webp",
+    "crop": [
+      0,
+      220,
+      960,
+      1640
+    ],
+    "width": 900,
+    "height": 1331,
+    "bytes": 59540
+  }
+]

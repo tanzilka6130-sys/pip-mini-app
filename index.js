@@ -115,17 +115,32 @@
     const panel=el('aside','panel');panel.append(el('span','price-label','Стоимость'),el('p','price',service.price||'Стоимость уточните у Татьяны'),el('p','muted',service.note),contacts(service),el('p','notice','Сообщение отправляете вы сами. Открытие чата не означает подтверждённую запись.'),reserveContact());grid.append(content,panel);fragment.append(grid);return fragment;
   }
   function contactView(){const fragment=document.createDocumentFragment();fragment.append(link('← К услугам','#','back'));const box=el('section','contacts-layout');box.append(heading('Будем на связи','Контакты и запись','Напишите, какая услуга вам нужна и в какие дни удобно прийти. Татьяна предложит время. Также можно позвонить.'));const panel=el('div','panel');panel.append(el('h2','','Подологический кабинет «ПиП»'),el('p','muted',data.contact.name+' — ваш подолог в Балашихе'));for(const [title,value] of [['Кабинет',data.contact.address],['WhatsApp и телефон',data.contact.phone],['Личный Telegram','@'+data.contact.telegram]]){const b=el('div','contact-block');b.append(el('strong','',title),el('p','',value));panel.append(b);}panel.append(contacts(),el('p','notice','Время согласуется лично. Каталог не бронирует приём автоматически.'),socialLinks());box.append(panel);fragment.append(box);return fragment;}
+  function photograph(item,cls='',eager=false){
+    const image=el('img',cls);image.src=item.src;image.alt=item.caption;
+    image.width=item.width;image.height=item.height;image.loading=eager?'eager':'lazy';image.decoding='async';
+    return image;
+  }
+  function photoGrid(items){
+    const grid=el('div','portfolio-grid');
+    for(const item of items){const figure=el('figure','photo-card');figure.append(photograph(item),el('figcaption','',item.caption));grid.append(figure);}
+    return grid;
+  }
   function aboutView(){
     const fragment=document.createDocumentFragment();
     fragment.append(heading('Подологический кабинет «ПиП»','Татьяна Бугримова','Ваш подолог в Балашихе'));
+    const layout=el('div','about-layout');layout.append(photograph(data.media.portrait,'about-photo',true));
     const box=el('section','panel');
     box.append(el('h2','','Знакомство'),el('p','','Я веду подологический кабинет «ПиП» в Балашихе и помогаю решать проблемы стоп и ногтей, которые вас беспокоят.'),el('p','','Выполняю подологический педикюр, работаю с вросшими ногтями, подбираю коррекционные системы и изготавливаю кинезиостельки.'),el('p','','Объясняю каждый этап процедуры и даю рекомендации по домашнему уходу за стопами и ногтями.'),contacts(),link('Контакты и как записаться →','#contacts','text-link'));
-    fragment.append(box);return fragment;
+    layout.append(box);fragment.append(layout);return fragment;
   }
   function portfolioView(){
     const fragment=document.createDocumentFragment();
     fragment.append(heading('ПиП · Примеры работ','Портфолио'));
-    const box=el('section','panel');box.append(el('h2','','Фотографии работ скоро появятся'),el('p','muted','А пока можно ознакомиться с услугами или задать Татьяне вопрос.'),link('Посмотреть услуги','#','button'),contacts());
+    fragment.append(el('p','lead','Покрытия, уход и рабочие моменты из кабинета «ПиП».'),photoGrid(data.media.portfolio));
+    const details=el('details','clinical-gallery panel');const summary=el('summary','','Крупные планы обработки ногтей');
+    details.append(summary,el('p','notice','Внутри — фотографии ногтей и процесса обработки крупным планом.'),photoGrid(data.media.closeups));
+    fragment.append(details);
+    const box=el('section','help');box.append(el('h2','','Обсудим ваш запрос'),el('p','muted','Фотографии показывают отдельные работы и этапы процедуры. Подходящий вариант ухода обсуждаем лично.'),link('Посмотреть услуги','#','button'),contacts());
     fragment.append(box);return fragment;
   }
   function trainingConditions(){
@@ -135,6 +150,7 @@
   }
   function trainingView(){
     const fragment=document.createDocumentFragment();
+    fragment.append(link('← Назад к каталогу','#','back'));
     fragment.append(heading('Для мастеров','Обучение','Выберите направление. Программу, подходящий вариант и даты обсудим лично.'));
     const grid=el('div','grid');
     for(const course of data.training.courses){

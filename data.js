@@ -2,6 +2,78 @@
 window.catalogData = {
   brand:'ПиП',
   contact: {name:'Татьяна Бугримова',phone:'+7 926 313-33-70',digits:'79263133370',telegram:'bugrimova_tan',address:'Балашиха, проспект Ленина, 30',instagram:'https://www.instagram.com/tatiana_bugrimova',vk:'https://vk.ru/tatiana_bugrimova'},
+  media: {
+  "portrait": {
+    "src": "assets/photos/tatiana.webp",
+    "width": 790,
+    "height": 1090,
+    "caption": "Татьяна Бугримова"
+  },
+  "portfolio": [
+    {
+      "src": "assets/photos/decorative-finish.webp",
+      "width": 900,
+      "height": 1284,
+      "caption": "Декоративное покрытие"
+    },
+    {
+      "src": "assets/photos/red-finish.webp",
+      "width": 900,
+      "height": 1444,
+      "caption": "Пример покрытия"
+    },
+    {
+      "src": "assets/photos/foot-care.webp",
+      "width": 900,
+      "height": 1210,
+      "caption": "Уход за стопами"
+    },
+    {
+      "src": "assets/photos/nail-care.webp",
+      "width": 900,
+      "height": 1500,
+      "caption": "Обработка ногтей"
+    },
+    {
+      "src": "assets/photos/foot-examination.webp",
+      "width": 900,
+      "height": 1350,
+      "caption": "Осмотр стопы"
+    },
+    {
+      "src": "assets/photos/at-work.webp",
+      "width": 900,
+      "height": 1303,
+      "caption": "За работой в кабинете"
+    }
+  ],
+  "closeups": [
+    {
+      "src": "assets/photos/nail-process.webp",
+      "width": 900,
+      "height": 1481,
+      "caption": "Этап обработки ногтя"
+    },
+    {
+      "src": "assets/photos/correction.webp",
+      "width": 900,
+      "height": 1491,
+      "caption": "Коррекционная конструкция на ногте"
+    },
+    {
+      "src": "assets/photos/nail-detail.webp",
+      "width": 900,
+      "height": 1453,
+      "caption": "Крупный план обработки ногтя"
+    },
+    {
+      "src": "assets/photos/nail-closeup.webp",
+      "width": 900,
+      "height": 1331,
+      "caption": "Рабочий крупный план ногтя"
+    }
+  ]
+},
   training: {
     format:['Теория онлайн и один полный практический день.','Группа до двух человек. Модели и расходные материалы включены.'],
     terms:['Предоплата — 50%. Доступ к теории Татьяна открывает за 7–10 дней до практики.','Остаток оплачивается после практики и получения сертификата.','Даты и участие согласуются лично с Татьяной. Открытие чата не бронирует место.'],
