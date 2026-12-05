@@ -96,6 +96,9 @@
   function reserveContact(){const box=el('div','contact-line','Можно связаться напрямую:');box.append(link(data.contact.phone,'tel:+'+data.contact.digits,'text-link'),link('@'+data.contact.telegram,'https://t.me/'+data.contact.telegram,'text-link'));return box;}
   function catalogue(){
     const fragment=document.createDocumentFragment();fragment.append(heading('ПиП · Балашиха','Педикюр и подология','Разберёмся, что беспокоит ваши стопы, и подберём подходящую помощь.'));
+    const training=el('section','help training-entry');
+    training.append(el('h2','','Обучение для мастеров'),el('p','','SMART 2.0 · IZI · SMART 2.0 + IZI · SMARTICURE · Виникюр'),link('Посмотреть обучение','#training','button'));
+    fragment.append(training);
     const label=el('div','section-label');label.append(el('span','','Услуги кабинета'),el('span','count',String(data.services.length)));fragment.append(label);
     const grid=el('div','grid');
     for(const service of data.services){const card=el('button','service-card');card.type='button';card.dataset.service=service.id;card.setAttribute('aria-label',service.name+' — подробнее');const bottom=el('span','card-bottom');bottom.append(el('span','card-price'+(service.price?'':' unknown'),service.price||'Стоимость уточните у Татьяны'),el('span','card-link','Подробнее ↗'));card.append(el('span','card-label',service.label),el('span','card-title',service.name),el('span','card-description',service.short),bottom);card.addEventListener('click',()=>{catalogScroll=scrollY;location.hash='service/'+service.id;});grid.append(card);}

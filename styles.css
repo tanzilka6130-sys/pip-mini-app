@@ -20,3 +20,5 @@ main{outline:none}.hero{padding:48px 0 32px;max-width:800px}.eyebrow{text-transf
 .tabbar a[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:650}
 
 .course-card{min-height:220px}.course-prices{margin:0 0 24px}.course-prices div{padding:12px 0;border-bottom:1px solid var(--line)}.course-prices dt{color:var(--muted)}.course-prices dd{margin:4px 0 0;font-weight:650;font-size:20px}.training-conditions{margin-top:24px}.social-links{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.social-links .text-link{display:flex;overflow-wrap:anywhere}.social-links h3{font-size:16px;margin:0 0 8px}
+
+.training-entry{margin:0 0 28px;padding:22px}.training-entry p{margin-bottom:12px}.training-entry h2{font-size:26px}

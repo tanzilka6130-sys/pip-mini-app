@@ -11,8 +11,21 @@ const path = require('node:path');
     await context.route('**/data.js',r=>r.fulfill({body:oldData,contentType:'application/javascript'}));
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8767/');
-    assert.equal(await page.locator('[data-service]').count(),9,'Nine approved service topics must render');
+    assert.equal(await page.locator('[data-service]').count(),10,'Ten approved service topics must render');
     assert.equal(await page.locator('.tabbar a').count(),4,'Four bottom tabs');
+    const trainingEntry=page.locator('.training-entry');
+    assert((await trainingEntry.innerText()).includes('SMART 2.0'));
+    await trainingEntry.getByRole('link',{name:'Посмотреть обучение'}).click();
+    await page.waitForFunction(()=>document.querySelectorAll('[data-course]').length===5);
+    await page.goBack();await page.waitForFunction(()=>document.querySelectorAll('[data-service]').length===10);
+    await page.locator('[data-service="veneers"]').click();
+    await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Установка виниров SMART');
+    const veneerText=await page.locator('main').innerText();
+    for(const text of ['700 ₽ на все ногти ног','пантенол','дополнительно к педикюру'])assert(veneerText.includes(text));
+    assert(!veneerText.includes('полностью безопас'));
+    assert(new URL(await page.locator('[data-channel="telegram"]').getAttribute('href')).searchParams.get('text').includes('Установка виниров SMART'));
+    await page.goto('http://127.0.0.1:8767/');
+
     for(const [href,title] of [['#about','Татьяна Бугримова'],['#portfolio','Фотографии работ скоро появятся'],['#','Педикюр и подология']]){
       await page.locator('.tabbar a[href="'+href+'"]').click();
       await page.waitForFunction(expected=>location.hash===expected,href==='#'?'':href);
@@ -62,7 +75,7 @@ const path = require('node:path');
       await page.emulateMedia({colorScheme:theme});
       for(const width of [320,360,375,390,414,430,768,1440]) {
         await page.setViewportSize({width,height:900});
-        for(const hash of ['','#service/pedicure','#service/thread','#service/ingrown','#service/warts','#service/insoles','#service/fraser','#service/sample','#contacts','#service/missing','#about','#portfolio','#training','#course/smart','#course/izi','#course/smart-izi','#course/smarticure','#course/vinicure','#course/missing']) {
+        for(const hash of ['','#service/pedicure','#service/veneers','#service/thread','#service/ingrown','#service/warts','#service/insoles','#service/fraser','#service/sample','#contacts','#service/missing','#about','#portfolio','#training','#course/smart','#course/izi','#course/smart-izi','#course/smarticure','#course/vinicure','#course/missing']) {
           await page.goto('http://127.0.0.1:8767/'+hash);
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow '+width+theme+hash);
           for(const e of await page.locator('a:visible,button:visible').all()) {
@@ -87,7 +100,7 @@ const path = require('node:path');
     await page.goto('http://127.0.0.1:8767/#service/fraser');assert((await page.locator('main').innerText()).includes('6 000 ₽ за одну скобу'));assert((await page.locator('main').innerText()).includes('Крючковая коррекционная система'));
     await page.goto('http://127.0.0.1:8767/#service/sample');assert((await page.locator('main').innerText()).includes('300 ₽'));assert((await page.locator('main').innerText()).includes('самостоятельно относите в лабораторию'));
     assert((await page.locator('.brand').innerText()).includes('ПиП'));
-    await page.goto('http://127.0.0.1:8767/');await page.locator('[data-service="thread"]').click();await page.goBack();assert.equal(await page.locator('[data-service]').count(),9);
+    await page.goto('http://127.0.0.1:8767/');await page.locator('[data-service="thread"]').click();await page.goBack();assert.equal(await page.locator('[data-service]').count(),10);
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);
     await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'light'});await page.screenshot({path:path.join(__dirname,'../output/mobile-light.png'),fullPage:true});await page.screenshot({path:path.join(__dirname,'../output/tabbar-mobile.png')});
     await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:path.join(__dirname,'../output/mobile-dark.png'),fullPage:true});
@@ -103,13 +116,13 @@ const path = require('node:path');
     assert(await t.locator('.tabbar').evaluate(e=>parseFloat(getComputedStyle(e).paddingBottom)>=24),'Telegram bottom inset');
     await t.evaluate(()=>{Telegram.WebApp.colorScheme='light';events.themeChanged();});assert.equal(await t.locator('html').getAttribute('data-theme'),'light');
     await t.evaluate(()=>{Telegram.WebApp.themeParams={bg_color:'#ffffff',text_color:'#111111',secondary_bg_color:'#f6f6f6',hint_color:'#999999',button_color:'#eeffee',button_text_color:'#ffffff'};events.themeChanged();});await checkContrast(t);
-    await t.evaluate(()=>back());assert.equal(await t.locator('[data-service]').count(),9);
+    await t.evaluate(()=>back());assert.equal(await t.locator('[data-service]').count(),10);
     await t.goto('http://127.0.0.1:8767/#contacts');
     await t.getByRole('link',{name:'Instagram — @tatiana_bugrimova',exact:true}).click();
     await t.getByRole('link',{name:'ВКонтакте — tatiana_bugrimova',exact:true}).click();
     assert.equal(await t.evaluate(()=>calls.length),4);assert.deepEqual(await t.evaluate(()=>calls.slice(-2)),['https://www.instagram.com/tatiana_bugrimova','https://vk.ru/tatiana_bugrimova']);
     const broken=await browser.newContext();await broken.route('https://telegram.org/**',r=>r.abort());await broken.route('**/data.js*',r=>r.abort());const b=await broken.newPage();await b.goto('http://127.0.0.1:8767/');assert((await b.locator('main').innerText()).includes('Не удалось загрузить услуги'));assert(await b.locator('a[href="tel:+79263133370"]').count());assert.equal(await b.getByRole('button',{name:'Повторить'}).count(),1,'Data failure must offer retry');
     const nojs=await browser.newContext({javaScriptEnabled:false});const n=await nojs.newPage();await n.goto('http://127.0.0.1:8767/');assert(await n.locator('noscript').isVisible());assert(await n.locator('noscript a[href="https://t.me/bugrimova_tan"]').isVisible());
-    console.log('PASS: 8 widths × 2 themes × 19 screens; prices, contacts, history, 44px targets, SDK adaptation, safe areas, missing data; no live messages sent.');
+    console.log('PASS: 8 widths × 2 themes × 20 screens; prices, contacts, history, 44px targets, SDK adaptation, safe areas, missing data; no live messages sent.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
