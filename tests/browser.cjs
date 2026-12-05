@@ -12,11 +12,23 @@ const path = require('node:path');
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8767/');
     assert.equal(await page.locator('[data-service]').count(),9,'Nine approved service topics must render');
+    assert.equal(await page.locator('.tabbar a').count(),3,'Three bottom tabs');
+    for(const [href,title] of [['#about','Татьяна Бугримова'],['#portfolio','Фотографии работ скоро появятся'],['#','Педикюр и подология']]){
+      await page.locator('.tabbar a[href="'+href+'"]').click();
+      await page.waitForFunction(expected=>location.hash===expected,href==='#'?'':href);
+      await page.waitForFunction(text=>document.querySelector('main').innerText.includes(text),title);
+      assert.equal(await page.locator('.tabbar [aria-current="page"]').getAttribute('href'),href);
+    }
+    await page.locator('[data-service="thread"]').click();
+    await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Титановая нить');
+    assert.equal(await page.locator('.tabbar [aria-current="page"]').getAttribute('href'),'#');
+    await page.goBack();
+
     const checkContrast=async(subject=page)=>{
       const results=await subject.evaluate(()=>{
         const rgb=s=>(s.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
         const lum=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
-        return [...document.querySelectorAll('.card-description,.card-price,.lead,.help p,.button,.notice,.contact-line,.card-link')].map(e=>{
+        return [...document.querySelectorAll('.card-description,.card-price,.lead,.help p,.button,.notice,.contact-line,.card-link,.tabbar a')].map(e=>{
           let p=e,bg;while(p){bg=getComputedStyle(p).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')break;p=p.parentElement;}
           const a=lum(rgb(getComputedStyle(e).color)),b=lum(rgb(bg));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
         });
@@ -27,12 +39,14 @@ const path = require('node:path');
       await page.emulateMedia({colorScheme:theme});
       for(const width of [320,360,375,390,414,430,768,1440]) {
         await page.setViewportSize({width,height:900});
-        for(const hash of ['','#service/pedicure','#service/thread','#service/ingrown','#service/warts','#service/insoles','#service/fraser','#service/sample','#contacts','#service/missing']) {
+        for(const hash of ['','#service/pedicure','#service/thread','#service/ingrown','#service/warts','#service/insoles','#service/fraser','#service/sample','#contacts','#service/missing','#about','#portfolio']) {
           await page.goto('http://127.0.0.1:8767/'+hash);
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow '+width+theme+hash);
           for(const e of await page.locator('a:visible,button:visible').all()) {
             const b=await e.boundingBox();assert(b.width>=44&&b.height>=44,'Small touch target '+await e.innerText());
           }
+          await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+          assert(await page.locator('footer').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.tabbar').getBoundingClientRect().top),'Footer must clear fixed navigation');
           if(!hash)await checkContrast();
         }
       }
@@ -52,7 +66,7 @@ const path = require('node:path');
     assert((await page.locator('.brand').innerText()).includes('ПиП'));
     await page.goto('http://127.0.0.1:8767/');await page.locator('[data-service="thread"]').click();await page.goBack();assert.equal(await page.locator('[data-service]').count(),9);
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);
-    await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'light'});await page.screenshot({path:path.join(__dirname,'../output/mobile-light.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'light'});await page.screenshot({path:path.join(__dirname,'../output/mobile-light.png'),fullPage:true});await page.screenshot({path:path.join(__dirname,'../output/tabbar-mobile.png')});
     await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:path.join(__dirname,'../output/mobile-dark.png'),fullPage:true});
     await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({colorScheme:'light'});await page.screenshot({path:path.join(__dirname,'../output/desktop.png'),fullPage:true});
     await page.setViewportSize({width:390,height:844});await page.goto('http://127.0.0.1:8767/#service/thread');await page.screenshot({path:path.join(__dirname,'../output/service-mobile.png'),fullPage:true});
@@ -61,11 +75,12 @@ const path = require('node:path');
     await tg.addInitScript(()=>{window.calls=[];window.events={};window.Telegram={WebApp:{initData:'unverified-test-data',colorScheme:'dark',themeParams:{bg_color:'#17212b',text_color:'#f5f5f5',secondary_bg_color:'#232e3c',hint_color:'#bac5d2',button_color:'#70b5ed',button_text_color:'#102436'},safeAreaInset:{top:24,bottom:16},contentSafeAreaInset:{top:40,bottom:8},ready(){},expand(){},onEvent(n,f){window.events[n]=f},BackButton:{show(){},hide(){},onClick(f){window.back=f}},openLink(u){window.calls.push(u)},openTelegramLink(u){window.calls.push(u)}}};});
     const t=await tg.newPage();await t.goto('http://127.0.0.1:8767/#service/thread');assert.equal(await t.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()),'#70b5ed','Use Telegram button colour');await t.locator('[data-channel="telegram"]').click();await t.locator('[data-channel="whatsapp"]').click();assert.equal(await t.evaluate(()=>calls.length),2);
     assert.equal(await t.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--safe-top').trim()),'64px');
+    assert(await t.locator('.tabbar').evaluate(e=>parseFloat(getComputedStyle(e).paddingBottom)>=24),'Telegram bottom inset');
     await t.evaluate(()=>{Telegram.WebApp.colorScheme='light';events.themeChanged();});assert.equal(await t.locator('html').getAttribute('data-theme'),'light');
     await t.evaluate(()=>{Telegram.WebApp.themeParams={bg_color:'#ffffff',text_color:'#111111',secondary_bg_color:'#f6f6f6',hint_color:'#999999',button_color:'#eeffee',button_text_color:'#ffffff'};events.themeChanged();});await checkContrast(t);
     await t.evaluate(()=>back());assert.equal(await t.locator('[data-service]').count(),9);
     const broken=await browser.newContext();await broken.route('https://telegram.org/**',r=>r.abort());await broken.route('**/data.js*',r=>r.abort());const b=await broken.newPage();await b.goto('http://127.0.0.1:8767/');assert((await b.locator('main').innerText()).includes('Не удалось загрузить услуги'));assert(await b.locator('a[href="tel:+79263133370"]').count());assert.equal(await b.getByRole('button',{name:'Повторить'}).count(),1,'Data failure must offer retry');
     const nojs=await browser.newContext({javaScriptEnabled:false});const n=await nojs.newPage();await n.goto('http://127.0.0.1:8767/');assert(await n.locator('noscript').isVisible());assert(await n.locator('noscript a[href="https://t.me/bugrimova_tan"]').isVisible());
-    console.log('PASS: 8 widths × 2 themes × 10 screens; prices, contacts, history, 44px targets, SDK adaptation, safe areas, missing data; no live messages sent.');
+    console.log('PASS: 8 widths × 2 themes × 12 screens; prices, contacts, history, 44px targets, SDK adaptation, safe areas, missing data; no live messages sent.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

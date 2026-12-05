@@ -102,6 +102,26 @@
     const panel=el('aside','panel');panel.append(el('span','price-label','Стоимость'),el('p','price',service.price||'Стоимость уточните у Татьяны'),el('p','muted',service.note),contacts(service),el('p','notice','Сообщение отправляете вы сами. Открытие чата не означает подтверждённую запись.'),reserveContact());grid.append(content,panel);fragment.append(grid);return fragment;
   }
   function contactView(){const fragment=document.createDocumentFragment();fragment.append(link('← К услугам','#','back'));const box=el('section','contacts-layout');box.append(heading('Будем на связи','Контакты и запись','Напишите, какая услуга вам нужна и в какие дни удобно прийти. Татьяна предложит время. Также можно позвонить.'));const panel=el('div','panel');panel.append(el('h2','','Подологический кабинет «ПиП»'),el('p','muted',data.contact.name+' — ваш подолог в Балашихе'));for(const [title,value] of [['Кабинет',data.contact.address],['WhatsApp и телефон',data.contact.phone],['Личный Telegram','@'+data.contact.telegram]]){const b=el('div','contact-block');b.append(el('strong','',title),el('p','',value));panel.append(b);}panel.append(contacts(),el('p','notice','Время согласуется лично. Каталог не бронирует приём автоматически.'));box.append(panel);fragment.append(box);return fragment;}
+  function aboutView(){
+    const fragment=document.createDocumentFragment();
+    fragment.append(heading('Подологический кабинет «ПиП»','Татьяна Бугримова','Ваш подолог в Балашихе'));
+    const box=el('section','panel');
+    box.append(el('h2','','Знакомство'),el('p','','Я веду подологический кабинет «ПиП» в Балашихе и помогаю решать проблемы стоп и ногтей, которые вас беспокоят.'),el('p','','Выполняю подологический педикюр, работаю с вросшими ногтями, подбираю коррекционные системы и изготавливаю кинезиостельки.'),el('p','','Объясняю каждый этап процедуры и даю рекомендации по домашнему уходу за стопами и ногтями.'),contacts(),link('Контакты и как записаться →','#contacts','text-link'));
+    fragment.append(box);return fragment;
+  }
+  function portfolioView(){
+    const fragment=document.createDocumentFragment();
+    fragment.append(heading('ПиП · Примеры работ','Портфолио'));
+    const box=el('section','panel');box.append(el('h2','','Фотографии работ скоро появятся'),el('p','muted','А пока можно ознакомиться с услугами или задать Татьяне вопрос.'),link('Посмотреть услуги','#','button'),contacts());
+    fragment.append(box);return fragment;
+  }
+  function syncTabs(route){
+    const bar=document.querySelector('.tabbar');bar.hidden=false;
+    const active=route==='about'?'about':route==='portfolio'?'portfolio':!route||route.startsWith('service/')?'catalogue':null;
+    for(const item of bar.querySelectorAll('[data-tab]')){
+      if(item.dataset.tab===active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+    }
+  }
   function render(){
     if(!data?.contact||!Array.isArray(data.services)){
       const retry=el('button','button','Повторить');retry.type='button';retry.addEventListener('click',()=>location.reload());
@@ -110,12 +130,12 @@
     }
     const route=location.hash.slice(1);
     if(!previousRoute&&route)catalogScroll=scrollY;
-    app.replaceChildren(route==='contacts'?contactView():route.startsWith('service/')?serviceView(data.services.find(s=>s.id===route.slice(8))):route?serviceView(null):catalogue());
-    syncBack();const was=previousRoute;previousRoute=route;
+    app.replaceChildren(route==='about'?aboutView():route==='portfolio'?portfolioView():route==='contacts'?contactView():route.startsWith('service/')?serviceView(data.services.find(s=>s.id===route.slice(8))):route?serviceView(null):catalogue());
+    syncTabs(route);syncBack();const was=previousRoute;previousRoute=route;
     requestAnimationFrame(()=>{scrollTo(0,route?0:catalogScroll);if(was!==route)app.querySelector('h1')?.setAttribute('tabindex','-1');if(was!==route)app.querySelector('h1')?.focus({preventScroll:true});});
   }
   // Keep catalogue position also when opening contacts from header/footer.
-  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.getAttribute('href')==='#contacts'&&!location.hash)catalogScroll=scrollY;});
+  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.getAttribute('href')?.startsWith('#')&&!location.hash)catalogScroll=scrollY;});
   window.addEventListener('hashchange',render);
   document.getElementById('telegram-sdk')?.addEventListener('load',setupTelegram);
   setupTelegram();render();
