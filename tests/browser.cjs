@@ -55,8 +55,14 @@ const path = require('node:path');
     for(const text of ['плантоскопе','компьютере','прокат стопы','ламели','съёмные стельки','в день приёма'])assert(insolesText.includes(text),'Insole process: '+text);
     assert.equal(await page.locator('main img').count(),1);
     await page.locator('main img').evaluate(e=>e.decode());
+    for(const [id,file] of [['thread','thread-example'],['fraser','fraser-example']]){
+      await page.goto('http://127.0.0.1:8767/#service/'+id);
+      assert.equal(await page.locator('main img').count(),1);
+      assert.equal(await page.locator('main img').getAttribute('src'),'assets/photos/'+file+'.webp');
+      await page.locator('main img').evaluate(e=>e.decode());
+    }
     await page.goto('http://127.0.0.1:8767/#portfolio');
-    assert.equal(await page.locator('.portfolio-grid figure').count(),13,'Selected local portfolio photographs');
+    assert.equal(await page.locator('.portfolio-grid figure').count(),15,'Selected local portfolio photographs');
     assert.equal(await page.locator('img[src*="red-finish.webp"],img[src*="decorative-finish.webp"]').count(),0,'Old covering photos removed');
     assert.equal(await page.locator('.portfolio-grid img').first().getAttribute('src'),'assets/photos/tatiana.webp','Portrait leads portfolio');
     assert.equal(await page.locator('.clinical-gallery').getAttribute('open'),null,'Close-up gallery starts collapsed');

@@ -167,5 +167,31 @@
     "width": 900,
     "height": 1284,
     "bytes": 65756
+  },
+  {
+    "source": "IMG_7088.PNG",
+    "file": "thread-example.webp",
+    "crop": [
+      378,
+      300,
+      929,
+      710
+    ],
+    "width": 551,
+    "height": 410,
+    "bytes": 12452
+  },
+  {
+    "source": "IMG_7089.PNG",
+    "file": "fraser-example.webp",
+    "crop": [
+      65,
+      994,
+      566,
+      1363
+    ],
+    "width": 501,
+    "height": 369,
+    "bytes": 9490
   }
 ]
