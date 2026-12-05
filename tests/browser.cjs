@@ -19,11 +19,11 @@ const path = require('node:path');
     await page.waitForFunction(()=>document.querySelectorAll('[data-course]').length===5);
     await page.goBack();await page.waitForFunction(()=>document.querySelectorAll('[data-service]').length===10);
     await page.locator('[data-service="veneers"]').click();
-    await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Установка виниров SMART');
+    await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Установка виниров SMART на ногти');
     const veneerText=await page.locator('main').innerText();
-    for(const text of ['700 ₽','пантенол','дополнительно к педикюру'])assert(veneerText.includes(text));
+    for(const text of ['700 ₽','пантенол','Дополнительно к педикюру.'])assert(veneerText.includes(text));
     assert(!veneerText.includes('полностью безопас'));assert(!veneerText.includes('на все ногти ног'));
-    assert(new URL(await page.locator('[data-channel="telegram"]').getAttribute('href')).searchParams.get('text').includes('Установка виниров SMART'));
+    assert(new URL(await page.locator('[data-channel="telegram"]').getAttribute('href')).searchParams.get('text').includes('Установка виниров SMART на ногти'));
     await page.goto('http://127.0.0.1:8767/');
 
     for(const [href,title] of [['#about','Татьяна Бугримова'],['#portfolio','Фотографии работ скоро появятся'],['#','Педикюр и подология']]){
