@@ -13,6 +13,8 @@ const path = require('node:path');
     await page.goto('http://127.0.0.1:8767/');
     assert.equal(await page.locator('[data-service]').count(),10,'Ten approved service topics must render');
     assert.equal(await page.locator('.tabbar a').count(),4,'Four bottom tabs');
+    assert.equal(await page.locator('.address-card a').innerText(),'Балашиха, проспект Ленина, дом 30');
+    assert.equal(await page.locator('.address-card a').getAttribute('href'),'#contacts');
     const trainingEntry=page.locator('.training-entry');
     assert((await trainingEntry.innerText()).includes('SMART 2.0'));
     await trainingEntry.getByRole('link',{name:'Посмотреть обучение'}).click();

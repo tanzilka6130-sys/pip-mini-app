@@ -96,6 +96,7 @@
   function reserveContact(){const box=el('div','contact-line','Можно связаться напрямую:');box.append(link(data.contact.phone,'tel:+'+data.contact.digits,'text-link'),link('@'+data.contact.telegram,'https://t.me/'+data.contact.telegram,'text-link'));return box;}
   function catalogue(){
     const fragment=document.createDocumentFragment();fragment.append(heading('ПиП · Балашиха','Педикюр и подология','Разберёмся, что беспокоит ваши стопы, и подберём подходящую помощь.'));
+    const address=el('section','address-card');address.append(el('span','eyebrow','Адрес кабинета'),link(data.contact.address,'#contacts','text-link'));fragment.append(address);
     const training=el('section','help training-entry');
     training.append(el('h2','','Обучение для мастеров'),el('p','','SMART 2.0 · IZI · SMART 2.0 + IZI · SMARTICURE · Виникюр'),link('Посмотреть обучение','#training','button'));
     fragment.append(training);

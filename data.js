@@ -1,7 +1,7 @@
 /* Public, approved facts only. No tokens, user records or credentials here. */
 window.catalogData = {
   brand:'ПиП',
-  contact: {name:'Татьяна Бугримова',phone:'+7 926 313-33-70',digits:'79263133370',telegram:'bugrimova_tan',address:'Балашиха, проспект Ленина, 30',instagram:'https://www.instagram.com/tatiana_bugrimova',vk:'https://vk.ru/tatiana_bugrimova'},
+  contact: {name:'Татьяна Бугримова',phone:'+7 926 313-33-70',digits:'79263133370',telegram:'bugrimova_tan',address:'Балашиха, проспект Ленина, дом 30',instagram:'https://www.instagram.com/tatiana_bugrimova',vk:'https://vk.ru/tatiana_bugrimova'},
   media: {
   "portrait": {
     "src": "assets/photos/tatiana.webp",
