@@ -6,7 +6,7 @@
   const data=window.catalogData;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   function link(text,href,cls='button'){const a=el('a',cls,text);a.href=href;return a;}
-  function back(){location.hash='';}
+  function back(){location.hash=location.hash.startsWith('#course/')?'training':'';}
   function contrast(a,b){
     const luminance=hex=>{
       let h=hex.trim().slice(1);if(h.length===3)h=h.split('').map(c=>c+c).join('');
@@ -63,7 +63,23 @@
       bridge.BackButton?.onClick(back);syncBack();
     }catch{bridge=null;root.removeAttribute('data-theme');for(const n of ['--bg','--surface','--text','--muted','--accent','--on-accent','--soft','--link'])root.style.removeProperty(n);}
   }
-  function message(service){return service?.online?'Здравствуйте, Татьяна! Хочу договориться об онлайн-консультации':service?'Здравствуйте, Татьяна! Хочу записаться на услугу «'+service.name+'». Подскажите, пожалуйста, свободное время':'Здравствуйте, Татьяна! Хочу уточнить услугу и договориться о приёме';}
+  function message(service){return service?.kind==='course'?'Здравствуйте, Татьяна! Хочу узнать об обучении «'+service.name+'». Подскажите, пожалуйста, программу, условия и ближайшие даты':service?.online?'Здравствуйте, Татьяна! Хочу договориться об онлайн-консультации':service?'Здравствуйте, Татьяна! Хочу записаться на услугу «'+service.name+'». Подскажите, пожалуйста, свободное время':'Здравствуйте, Татьяна! Хочу уточнить услугу и договориться о приёме';}
+  function wireExternal(a,url,telegram=false){
+    a.target='_blank';a.rel='noopener noreferrer';
+    a.addEventListener('click',event=>{
+      if(!bridge)return;
+      try{const method=telegram?'openTelegramLink':'openLink';if(typeof bridge[method]==='function'){bridge[method](url);event.preventDefault();}}catch{/* Native link remains as fallback. */}
+    });
+    return a;
+  }
+  function socialLinks(){
+    const box=el('section','social-links');box.append(el('h3','','Социальные сети'));
+    for(const [title,url] of [['Instagram — @tatiana_bugrimova',data.contact.instagram],['ВКонтакте — tatiana_bugrimova',data.contact.vk]]){
+      if(url)box.append(wireExternal(link(title,url,'text-link'),url));
+    }
+    box.append(el('p','notice','Ссылки открывают внешние профили. Сообщения отправляете вы сами.'));
+    return box;
+  }
   function contacts(service){
     const c=data.contact,box=el('div','actions'),text=encodeURIComponent(message(service));
     for(const [channel,title,url,style] of [
@@ -71,13 +87,7 @@
       ['telegram','Написать в Telegram','https://t.me/'+c.telegram+'?text='+text,'button'],
       ['phone','Позвонить','tel:+'+c.digits,'button']]){
       const a=link(title,url,style);a.dataset.channel=channel;
-      if(channel!=='phone'){
-        a.target='_blank';a.rel='noopener noreferrer';
-        a.addEventListener('click',event=>{
-          if(!bridge)return;
-          try{const method=channel==='telegram'?'openTelegramLink':'openLink';if(typeof bridge[method]==='function'){bridge[method](url);event.preventDefault();}}catch{/* Native link remains as fallback. */}
-        });
-      }
+      if(channel!=='phone')wireExternal(a,url,channel==='telegram');
       box.append(a);
     }
     return box;
@@ -101,7 +111,7 @@
     content.append(el('h2','','Как договориться о приёме'),el('p','muted',service.online?'Консультация проходит в WhatsApp. Время и подробности согласуем в переписке.':'Напишите, в какие дни вам удобно прийти. Татьяна посмотрит свою запись и предложит время.'));
     const panel=el('aside','panel');panel.append(el('span','price-label','Стоимость'),el('p','price',service.price||'Стоимость уточните у Татьяны'),el('p','muted',service.note),contacts(service),el('p','notice','Сообщение отправляете вы сами. Открытие чата не означает подтверждённую запись.'),reserveContact());grid.append(content,panel);fragment.append(grid);return fragment;
   }
-  function contactView(){const fragment=document.createDocumentFragment();fragment.append(link('← К услугам','#','back'));const box=el('section','contacts-layout');box.append(heading('Будем на связи','Контакты и запись','Напишите, какая услуга вам нужна и в какие дни удобно прийти. Татьяна предложит время. Также можно позвонить.'));const panel=el('div','panel');panel.append(el('h2','','Подологический кабинет «ПиП»'),el('p','muted',data.contact.name+' — ваш подолог в Балашихе'));for(const [title,value] of [['Кабинет',data.contact.address],['WhatsApp и телефон',data.contact.phone],['Личный Telegram','@'+data.contact.telegram]]){const b=el('div','contact-block');b.append(el('strong','',title),el('p','',value));panel.append(b);}panel.append(contacts(),el('p','notice','Время согласуется лично. Каталог не бронирует приём автоматически.'));box.append(panel);fragment.append(box);return fragment;}
+  function contactView(){const fragment=document.createDocumentFragment();fragment.append(link('← К услугам','#','back'));const box=el('section','contacts-layout');box.append(heading('Будем на связи','Контакты и запись','Напишите, какая услуга вам нужна и в какие дни удобно прийти. Татьяна предложит время. Также можно позвонить.'));const panel=el('div','panel');panel.append(el('h2','','Подологический кабинет «ПиП»'),el('p','muted',data.contact.name+' — ваш подолог в Балашихе'));for(const [title,value] of [['Кабинет',data.contact.address],['WhatsApp и телефон',data.contact.phone],['Личный Telegram','@'+data.contact.telegram]]){const b=el('div','contact-block');b.append(el('strong','',title),el('p','',value));panel.append(b);}panel.append(contacts(),el('p','notice','Время согласуется лично. Каталог не бронирует приём автоматически.'),socialLinks());box.append(panel);fragment.append(box);return fragment;}
   function aboutView(){
     const fragment=document.createDocumentFragment();
     fragment.append(heading('Подологический кабинет «ПиП»','Татьяна Бугримова','Ваш подолог в Балашихе'));
@@ -115,9 +125,38 @@
     const box=el('section','panel');box.append(el('h2','','Фотографии работ скоро появятся'),el('p','muted','А пока можно ознакомиться с услугами или задать Татьяне вопрос.'),link('Посмотреть услуги','#','button'),contacts());
     fragment.append(box);return fragment;
   }
+  function trainingConditions(){
+    const box=el('section','help training-conditions');box.append(el('h2','','Как проходит обучение'));
+    for(const text of [...data.training.format,...data.training.terms])box.append(el('p','muted',text));
+    return box;
+  }
+  function trainingView(){
+    const fragment=document.createDocumentFragment();
+    fragment.append(heading('Для мастеров','Обучение','Выберите направление. Программу, подходящий вариант и даты обсудим лично.'));
+    const grid=el('div','grid');
+    for(const course of data.training.courses){
+      const card=el('button','service-card course-card');card.type='button';card.dataset.course=course.id;card.setAttribute('aria-label',course.name+' — об обучении');
+      const bottom=el('span','card-bottom');bottom.append(el('span','card-price',course.price),el('span','card-link','Подробнее ↗'));
+      card.append(el('span','card-label','Обучение для мастеров'),el('span','card-title',course.name),el('span','card-description',course.short),bottom);
+      card.addEventListener('click',()=>{location.hash='course/'+course.id;});grid.append(card);
+    }
+    fragment.append(grid,trainingConditions());return fragment;
+  }
+  function courseView(course){
+    const fragment=document.createDocumentFragment();fragment.append(link('← К направлениям обучения','#training','back'));
+    if(!course){fragment.append(heading('Обучение','Курс не найден','Вернитесь к направлениям обучения или свяжитесь с Татьяной.'),contacts());return fragment;}
+    fragment.append(heading('Обучение для мастеров',course.name,course.short));
+    const grid=el('div','detail-grid'),content=el('section','detail-content');content.append(el('h2','','Стоимость обучения'));
+    const prices=el('dl','course-prices');
+    for(const [condition,price] of course.prices){const row=el('div');row.append(el('dt','',condition),el('dd','',price));prices.append(row);}
+    content.append(prices);
+    if(course.gift){content.append(el('h2','','Подарочный комплект'));const list=el('ul');for(const item of course.gift)list.append(el('li','',item));content.append(list);}
+    const panel=el('aside','panel');panel.append(el('h2','','Обсудить обучение'),el('p','muted','Расскажите Татьяне о своём предыдущем обучении. Она поможет выбрать направление и согласует даты.'),contacts(course),el('p','notice','Сообщение отправляете вы сами. Место на курсе подтверждает Татьяна в переписке.'));
+    grid.append(content,panel);fragment.append(grid,trainingConditions());return fragment;
+  }
   function syncTabs(route){
     const bar=document.querySelector('.tabbar');bar.hidden=false;
-    const active=route==='about'?'about':route==='portfolio'?'portfolio':!route||route.startsWith('service/')?'catalogue':null;
+    const active=route==='training'||route.startsWith('course/')?'training':route==='about'?'about':route==='portfolio'?'portfolio':!route||route.startsWith('service/')?'catalogue':null;
     for(const item of bar.querySelectorAll('[data-tab]')){
       if(item.dataset.tab===active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
     }
@@ -130,7 +169,7 @@
     }
     const route=location.hash.slice(1);
     if(!previousRoute&&route)catalogScroll=scrollY;
-    app.replaceChildren(route==='about'?aboutView():route==='portfolio'?portfolioView():route==='contacts'?contactView():route.startsWith('service/')?serviceView(data.services.find(s=>s.id===route.slice(8))):route?serviceView(null):catalogue());
+    app.replaceChildren(route==='training'?trainingView():route.startsWith('course/')?courseView(data.training.courses.find(c=>c.id===route.slice(7))):route==='about'?aboutView():route==='portfolio'?portfolioView():route==='contacts'?contactView():route.startsWith('service/')?serviceView(data.services.find(s=>s.id===route.slice(8))):route?serviceView(null):catalogue());
     syncTabs(route);syncBack();const was=previousRoute;previousRoute=route;
     requestAnimationFrame(()=>{scrollTo(0,route?0:catalogScroll);if(was!==route)app.querySelector('h1')?.setAttribute('tabindex','-1');if(was!==route)app.querySelector('h1')?.focus({preventScroll:true});});
   }
