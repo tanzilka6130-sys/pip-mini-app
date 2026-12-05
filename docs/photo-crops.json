@@ -193,5 +193,44 @@
     "width": 501,
     "height": 369,
     "bytes": 9490
+  },
+  {
+    "file": "veneers-red-example.webp",
+    "source": "IMG_7093.PNG",
+    "crop": [
+      28,
+      188,
+      467,
+      867
+    ],
+    "width": 439,
+    "height": 679,
+    "bytes": 23184
+  },
+  {
+    "file": "veneers-burgundy-example.webp",
+    "source": "IMG_7093.PNG",
+    "crop": [
+      502,
+      400,
+      932,
+      717
+    ],
+    "width": 430,
+    "height": 317,
+    "bytes": 19972
+  },
+  {
+    "file": "veneers-pattern-example.webp",
+    "source": "IMG_7093.PNG",
+    "crop": [
+      36,
+      923,
+      461,
+      1236
+    ],
+    "width": 425,
+    "height": 313,
+    "bytes": 12920
   }
 ]

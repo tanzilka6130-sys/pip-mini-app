@@ -116,8 +116,8 @@
       content.append(el('h2','','Как проходит изготовление'));
       const list=el('ol','process-steps');for(const step of service.steps)list.append(el('li','',step));content.append(list);
     }
-    const photos=[...data.media.portfolio,...data.media.closeups].filter(item=>service.photoIds?.includes(item.id));
-    if(photos.length){const gallery=photoGrid(photos);gallery.classList.add('service-gallery');content.append(el('h2','','Фотографии'),gallery);}
+    const photos=(service.photoIds||[]).map(id=>[...data.media.portfolio,...data.media.closeups].find(item=>item.id===id)).filter(Boolean);
+    if(photos.length){const gallery=service.id==='veneers'?photoCarousel(photos):photoGrid(photos);gallery.classList.add('service-gallery');content.append(el('h2','','Фотографии'),gallery);}
     content.append(el('h2','','Как договориться о приёме'),el('p','muted',service.online?'Консультация проходит в WhatsApp. Время и подробности согласуем в переписке.':'Напишите, в какие дни вам удобно прийти. Татьяна посмотрит свою запись и предложит время.'));
     const panel=el('aside','panel');panel.append(el('span','price-label','Стоимость'),el('p','price',service.price||'Стоимость уточните у Татьяны'),el('p','muted',service.note),contacts(service),el('p','notice','Сообщение отправляете вы сами. Открытие чата не означает подтверждённую запись.'),reserveContact());grid.append(content,panel);fragment.append(grid);return fragment;
   }
@@ -131,6 +131,17 @@
     const grid=el('div','portfolio-grid');
     for(const item of items){const figure=el('figure','photo-card');figure.append(photograph(item),el('figcaption','',item.caption));grid.append(figure);}
     return grid;
+  }
+  function photoCarousel(items){
+    const box=el('section','photo-carousel');box.setAttribute('aria-label','Примеры покрытия винирами');
+    const figure=el('figure','photo-card'),image=photograph(items[0],'',true),caption=el('figcaption','',items[0].caption);
+    figure.append(image,caption);
+    const controls=el('div','carousel-controls'),previous=el('button','button','← Назад'),next=el('button','button','Далее →'),counter=el('span','carousel-counter');
+    previous.type=next.type='button';previous.setAttribute('aria-label','Предыдущее фото');next.setAttribute('aria-label','Следующее фото');counter.setAttribute('aria-live','polite');
+    let index=0;
+    function show(value){index=(value+items.length)%items.length;const item=items[index];image.src=item.src;image.alt=item.caption;image.width=item.width;image.height=item.height;caption.textContent=item.caption;counter.textContent=(index+1)+' / '+items.length;}
+    previous.addEventListener('click',()=>show(index-1));next.addEventListener('click',()=>show(index+1));
+    controls.append(previous,counter,next);box.append(figure,controls);show(0);return box;
   }
   function aboutView(){
     const fragment=document.createDocumentFragment();

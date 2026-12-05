@@ -30,7 +30,15 @@ const path = require('node:path');
     await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Установка виниров SMART на ногти');
     const veneerText=await page.locator('main').innerText();
     for(const text of ['700 ₽','пантенол','Дополнительно к педикюру.'])assert(veneerText.includes(text));
-    assert.equal(await page.locator('main img').count(),3,'Three confirmed veneer photos in service');
+    assert.equal(await page.locator('main img').count(),1,'One visible carousel photo');
+    for(let i=0;i<6;i++){
+      assert.equal(await page.locator('.carousel-counter').innerText(),(i+1)+' / 6');
+      await page.locator('main img').evaluate(e=>e.decode());
+      await page.getByRole('button',{name:'Следующее фото',exact:true}).click();
+    }
+    assert.equal(await page.locator('.carousel-counter').innerText(),'1 / 6');
+    await page.getByRole('button',{name:'Предыдущее фото',exact:true}).click();
+    assert.equal(await page.locator('.carousel-counter').innerText(),'6 / 6');
     for(const image of await page.locator('main img').all())await image.evaluate(e=>e.decode());
     assert(!veneerText.includes('полностью безопас'));assert(!veneerText.includes('на все ногти ног'));
     assert(new URL(await page.locator('[data-channel="telegram"]').getAttribute('href')).searchParams.get('text').includes('Установка виниров SMART на ногти'));
@@ -62,7 +70,7 @@ const path = require('node:path');
       await page.locator('main img').evaluate(e=>e.decode());
     }
     await page.goto('http://127.0.0.1:8767/#portfolio');
-    assert.equal(await page.locator('.portfolio-grid figure').count(),15,'Selected local portfolio photographs');
+    assert.equal(await page.locator('.portfolio-grid figure').count(),18,'Selected local portfolio photographs');
     assert.equal(await page.locator('img[src*="red-finish.webp"],img[src*="decorative-finish.webp"]').count(),0,'Old covering photos removed');
     assert.equal(await page.locator('.portfolio-grid img').first().getAttribute('src'),'assets/photos/tatiana.webp','Portrait leads portfolio');
     assert.equal(await page.locator('.clinical-gallery').getAttribute('open'),null,'Close-up gallery starts collapsed');
