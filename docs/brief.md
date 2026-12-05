@@ -508,3 +508,25 @@ IMG_7090 исключён по её просьбе. Локально обрез�
 Через BotFather /setmenubutton токен не нужен; через Bot API setChatMenuButton
 нужен существующий секретный токен бота, только локально. В HTML/JS его не помещать.
 Источник: https://core.telegram.org/bots/webapps#launching-mini-apps-from-the-menu-button
+
+
+## Публичная публикация — 05.12.2026
+
+По прямому заданию Татьяны создан отдельный публичный репозиторий:
+https://github.com/tanzilka6130-sys/pip-mini-app . Origin настроен на него,
+main отправлена. GitHub Pages включён: Deploy from a branch → main → / (root).
+HTTPS обязателен для стандартного домена GitHub Pages. Ожидаемый адрес:
+https://tanzilka6130-sys.github.io/pip-mini-app/ . Доступность проверяется после сборки.
+.nojekyll отключает обработку статических файлов Jekyll. Исходные материалы
+и output не отправлялись; .env, ключи, окружения и локальные данные исключены.
+Перед первым push проверены 116 исторических blob: известных шаблонов
+Telegram/Groq/GitHub токенов и приватных ключей не найдено; запрещённых
+отслеживаемых файлов нет. Это проверка шаблонов, а не гарантия поиска любых секретов.
+
+Обновление: изменить файлы в tg-app, проверить локально, выполнить
+python3 tools/update-assets.py после правок CSS/JS, затем git add выбранных
+файлов, git commit и git push origin main. Push в main публикует обновление
+автоматически; после сборки проверить HTTPS и телефон в Telegram.
+Репозитории сайта и чат-бота, VPS и токен бота не менялись.
+Кнопка меню @tatiana_podolog_help_bot пока не настроена этим шагом;
+после проверки HTTPS настроить через BotFather /setmenubutton.
