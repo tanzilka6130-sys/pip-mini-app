@@ -13,32 +13,6 @@
     "bytes": 37522
   },
   {
-    "source": "IMG_7069.PNG",
-    "file": "red-finish.webp",
-    "crop": [
-      0,
-      200,
-      960,
-      1740
-    ],
-    "width": 900,
-    "height": 1444,
-    "bytes": 37210
-  },
-  {
-    "source": "IMG_7080.PNG",
-    "file": "decorative-finish.webp",
-    "crop": [
-      0,
-      180,
-      960,
-      1550
-    ],
-    "width": 900,
-    "height": 1284,
-    "bytes": 60192
-  },
-  {
     "source": "IMG_7073.PNG",
     "file": "foot-care.webp",
     "crop": [
@@ -141,5 +115,57 @@
     "width": 900,
     "height": 1331,
     "bytes": 59540
+  },
+  {
+    "source": "IMG_7087.PNG",
+    "file": "veneers-floral.webp",
+    "crop": [
+      0,
+      520,
+      960,
+      1600
+    ],
+    "width": 900,
+    "height": 1013,
+    "bytes": 25806
+  },
+  {
+    "source": "IMG_7085.PNG",
+    "file": "veneers-red.webp",
+    "crop": [
+      0,
+      940,
+      960,
+      1635
+    ],
+    "width": 900,
+    "height": 652,
+    "bytes": 72892
+  },
+  {
+    "source": "IMG_7086.PNG",
+    "file": "plantoscope.webp",
+    "crop": [
+      0,
+      890,
+      830,
+      1650
+    ],
+    "width": 830,
+    "height": 760,
+    "bytes": 40482
+  },
+  {
+    "source": "IMG_7080.PNG",
+    "file": "veneers-overview.webp",
+    "crop": [
+      0,
+      180,
+      960,
+      1550
+    ],
+    "width": 900,
+    "height": 1284,
+    "bytes": 65756
   }
 ]
