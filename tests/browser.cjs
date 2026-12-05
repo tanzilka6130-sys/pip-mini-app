@@ -6,6 +6,9 @@ const path = require('node:path');
   try {
     const context = await browser.newContext();
     await context.route('https://telegram.org/**', r => r.fulfill({body:'',contentType:'application/javascript'}));
+    // Reproduce a browser retaining old unversioned data from the 7-service build.
+    const oldData=require('node:fs').readFileSync(path.join(__dirname,'../data.js'),'utf8').split('\n').filter(line=>!line.includes("id:'fraser'")&&!line.includes("id:'sample'")).join('\n');
+    await context.route('**/data.js',r=>r.fulfill({body:oldData,contentType:'application/javascript'}));
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8767/');
     assert.equal(await page.locator('[data-service]').count(),9,'Nine approved service topics must render');
@@ -61,7 +64,7 @@ const path = require('node:path');
     await t.evaluate(()=>{Telegram.WebApp.colorScheme='light';events.themeChanged();});assert.equal(await t.locator('html').getAttribute('data-theme'),'light');
     await t.evaluate(()=>{Telegram.WebApp.themeParams={bg_color:'#ffffff',text_color:'#111111',secondary_bg_color:'#f6f6f6',hint_color:'#999999',button_color:'#eeffee',button_text_color:'#ffffff'};events.themeChanged();});await checkContrast(t);
     await t.evaluate(()=>back());assert.equal(await t.locator('[data-service]').count(),9);
-    const broken=await browser.newContext();await broken.route('https://telegram.org/**',r=>r.abort());await broken.route('**/data.js',r=>r.abort());const b=await broken.newPage();await b.goto('http://127.0.0.1:8767/');assert((await b.locator('main').innerText()).includes('Не удалось загрузить услуги'));assert(await b.locator('a[href="tel:+79263133370"]').count());assert.equal(await b.getByRole('button',{name:'Повторить'}).count(),1,'Data failure must offer retry');
+    const broken=await browser.newContext();await broken.route('https://telegram.org/**',r=>r.abort());await broken.route('**/data.js*',r=>r.abort());const b=await broken.newPage();await b.goto('http://127.0.0.1:8767/');assert((await b.locator('main').innerText()).includes('Не удалось загрузить услуги'));assert(await b.locator('a[href="tel:+79263133370"]').count());assert.equal(await b.getByRole('button',{name:'Повторить'}).count(),1,'Data failure must offer retry');
     const nojs=await browser.newContext({javaScriptEnabled:false});const n=await nojs.newPage();await n.goto('http://127.0.0.1:8767/');assert(await n.locator('noscript').isVisible());assert(await n.locator('noscript a[href="https://t.me/bugrimova_tan"]').isVisible());
     console.log('PASS: 8 widths × 2 themes × 10 screens; prices, contacts, history, 44px targets, SDK adaptation, safe areas, missing data; no live messages sent.');
   } finally {await browser.close();}
