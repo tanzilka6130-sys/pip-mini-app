@@ -1,0 +1,10 @@
+# Upload only the public mini-app and its deployment configuration.
+**
+!index.html
+!styles.css
+!index.js
+!data.js
+!assets/
+!assets/photos/
+!assets/photos/*.webp
+!vercel.json

@@ -16,3 +16,7 @@ secrets/
 credentials/
 id_rsa*
 id_ed25519*
+
+# Vercel local metadata and generated public build
+.vercel/
+public/
