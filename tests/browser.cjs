@@ -140,7 +140,7 @@ const path = require('node:path');
     assert.equal(new URL(await page.locator('[data-channel="whatsapp"]').first().getAttribute('href')).pathname,'/79263133370');
     assert.equal(await page.locator('[data-channel="phone"]').first().getAttribute('href'),'tel:+79263133370');
     await page.goto('http://127.0.0.1:8767/#service/pedicure');assert((await page.locator('main').innerText()).includes('от 5 000 ₽'));
-    await page.goto('http://127.0.0.1:8767/#service/ingrown');assert((await page.locator('main').innerText()).includes('от 2 500 ₽'));
+    await page.goto('http://127.0.0.1:8767/#service/ingrown');assert((await page.locator('main').innerText()).includes('от 2 000 ₽'));
     await page.goto('http://127.0.0.1:8767/#service/warts');assert((await page.locator('main').innerText()).includes('1 500 ₽ за одну мозоль или бородавку'));
     await page.goto('http://127.0.0.1:8767/#service/insoles');assert((await page.locator('main').innerText()).includes('12 000–14 000 ₽ за пару'));
     await page.goto('http://127.0.0.1:8767/#service/fraser');assert((await page.locator('main').innerText()).includes('6 000 ₽ за одну скобу'));assert((await page.locator('main').innerText()).includes('Крючковая коррекционная система'));
